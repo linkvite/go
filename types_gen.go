@@ -371,8 +371,14 @@ type CreateHighlightRequest struct {
 	End   *int64 `json:"end"`
 	Exact string `json:"exact"`
 	ID    string `json:"id"`
-	Note  string `json:"note,omitempty"`
-	Start *int64 `json:"start"`
+	// One of: html, pdf.
+	Kind      string             `json:"kind,omitempty"`
+	Note      string             `json:"note,omitempty"`
+	Prefix    string             `json:"prefix,omitempty"`
+	Renderer  string             `json:"renderer,omitempty"`
+	Selectors []PdfselectorInput `json:"selectors,omitempty"`
+	Start     *int64             `json:"start"`
+	Suffix    string             `json:"suffix,omitempty"`
 }
 
 type CreateHighlightResponse struct {
@@ -629,7 +635,8 @@ type GoogleAuthRequest struct {
 }
 
 type Highlight struct {
-	BookmarkID string `json:"bookmark_id"`
+	AnchorVersion int64  `json:"anchor_version"`
+	BookmarkID    string `json:"bookmark_id"`
 	// One of: lv-highlighter-1, lv-highlighter-2, lv-highlighter-3,
 	// lv-highlighter-4, lv-highlighter-5.
 	Color     string    `json:"color"`
@@ -637,20 +644,30 @@ type Highlight struct {
 	End       int64     `json:"end"`
 	Exact     string    `json:"exact"`
 	ID        string    `json:"id"`
-	Note      string    `json:"note"`
-	Start     int64     `json:"start"`
-	UpdatedAt time.Time `json:"updated_at"`
-	UserID    string    `json:"user_id"`
+	// One of: html, pdf.
+	Kind      string        `json:"kind"`
+	Note      string        `json:"note"`
+	Prefix    string        `json:"prefix"`
+	Renderer  string        `json:"renderer,omitempty"`
+	Selectors []Pdfselector `json:"selectors,omitempty"`
+	Start     int64         `json:"start"`
+	Suffix    string        `json:"suffix"`
+	UpdatedAt time.Time     `json:"updated_at"`
+	UserID    string        `json:"user_id"`
 }
 
 type Highlighted struct {
 	Body       []HighlightedBody `json:"body"`
 	BookmarkID string            `json:"bookmark_id"`
 	ID         string            `json:"id"`
-	Note       string            `json:"note"`
-	Target     HighlightedTarget `json:"target"`
-	Type       string            `json:"type"`
-	UserID     string            `json:"user_id"`
+	// One of: html, pdf.
+	Kind      string            `json:"kind,omitempty"`
+	Note      string            `json:"note"`
+	Renderer  string            `json:"renderer,omitempty"`
+	Selectors []Pdfselector     `json:"selectors,omitempty"`
+	Target    HighlightedTarget `json:"target"`
+	Type      string            `json:"type"`
+	UserID    string            `json:"user_id"`
 }
 
 type HighlightedBody struct {
@@ -666,10 +683,12 @@ type HighlightedTarget struct {
 }
 
 type HighlightedTargetSelector struct {
-	End   int64  `json:"end"`
-	Exact string `json:"exact"`
-	Start int64  `json:"start"`
-	Type  string `json:"type"`
+	End    int64  `json:"end"`
+	Exact  string `json:"exact"`
+	Prefix string `json:"prefix,omitempty"`
+	Start  int64  `json:"start"`
+	Suffix string `json:"suffix,omitempty"`
+	Type   string `json:"type"`
 }
 
 type ImportParsedItemsRequest struct {
@@ -799,6 +818,28 @@ type Notification struct {
 	Type      string    `json:"type"`
 	UpdatedAt time.Time `json:"updated_at"`
 	UserID    string    `json:"user_id"`
+}
+
+// Pdfselector: is one page's part of a PDF highlight, in pdf-annotator's
+// native shape: character offsets into that page's pdf.js text layer, the
+// quoted text, and the line boxes (quadpoints, PDF user space) to draw.
+type Pdfselector struct {
+	End        int64     `json:"end"`
+	Page       int64     `json:"page"`
+	Quadpoints []float64 `json:"quadpoints,omitempty"`
+	Quote      string    `json:"quote"`
+	Start      int64     `json:"start"`
+}
+
+// PdfselectorInput: is one page's part of a PDF highlight, in pdf-annotator's
+// native shape: character offsets into that page's pdf.js text layer, the
+// quoted text, and the line boxes (quadpoints, PDF user space) to draw.
+type PdfselectorInput struct {
+	End        int64     `json:"end,omitempty"`
+	Page       int64     `json:"page,omitempty"`
+	Quadpoints []float64 `json:"quadpoints,omitempty"`
+	Quote      string    `json:"quote,omitempty"`
+	Start      int64     `json:"start,omitempty"`
 }
 
 type Pagination struct {
